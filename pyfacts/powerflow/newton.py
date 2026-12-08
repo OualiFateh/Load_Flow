@@ -120,6 +120,8 @@ def newton_raphson(Ybus, Sbus, V0, ref, pv, pq, tol=1e-10, max_iter=20, devices=
         for i, n in enumerate(nstates):
             if n:
                 xs[i] = xs[i] - dx[k:k + n]
+                if hasattr(devices[i], "limit_states"):
+                    xs[i] = np.asarray(devices[i].limit_states(xs[i]), dtype=float)
                 k += n
         V = Vm * np.exp(1j * Va)
         F, Y = _mismatch(Ybus, Sbus, V, devices, xs, pvpq, pq)

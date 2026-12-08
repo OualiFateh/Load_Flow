@@ -17,6 +17,8 @@ Devices with their own state variables (e.g. X_TCSC controlling P_km)
         derivative w.r.t. x of the complex mismatch ``S_calc - S_spec``
         (so a PIM device returns ``-d(injections)/dx`` here).
     ``mismatch_rows(V, x) -> (n_states,)``  extra equations g(V, x) = 0
+    ``limit_states(x) -> x``  optional clipping applied right after each NR update
+        of the states (e.g. keep X_TCSC away from series resonance)
     ``constraint_jac(V, x) -> (dG_dVa (n_states, nb), dG_dVm (n_states, nb), dG_dx (n_states, n_states))``
 
 Newton-Raphson ordering: unknowns ``[theta(pv+pq), |V|(pq), x_dev1, x_dev2, ...]``,

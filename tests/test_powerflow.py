@@ -80,3 +80,15 @@ def test_state_device_reaches_power_target(p_spec):
     Y = Ybus + dev.ybus_delta(x)
     mis = out.V * np.conj(Y @ out.V) - make_sbus(case)
     assert np.max(np.abs(mis[np.r_[pv, pq]].real)) < 1e-10
+
+
+def test_limit_states_hook_is_applied():
+    case = case14()
+    ref, pv, pq = bus_types(case)
+    dev = PowerControlledReactance(case.n_bus, 3, 8, 0.10, x_init=0.5)
+    calls = []
+    dev.limit_states = lambda x: (calls.append(x.copy()), np.clip(x, 0.05, 5.0))[1]
+    out = newton_raphson(make_ybus(case)[0], make_sbus(case), initial_voltage(case), ref, pv, pq,
+                         devices=[dev])
+    assert out.converged and calls
+    assert 0.05 <= out.device_states[0][0] <= 5.0
