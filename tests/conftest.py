@@ -1,13 +1,12 @@
 import copy
-import os
 import sys
 import warnings
+from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, os.path.dirname(__file__))
-sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
-warnings.filterwarnings("ignore")
+sys.path.insert(0, str(Path(__file__).parent))
+warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 
 @pytest.fixture(scope="session")
