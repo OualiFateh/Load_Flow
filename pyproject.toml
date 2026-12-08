@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyfacts-opt"
+version = "0.1.0"
+description = "Series FACTS (TCSC/SSSC) modelling, N-1 contingency analysis and multi-objective optimisation in meshed grids"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "scipy>=1.10"]
+
+[project.optional-dependencies]
+validation = ["pandapower>=2.14"]
+dev = ["pytest>=7", "pandapower>=2.14"]
+
+[tool.setuptools.packages.find]
+include = ["pyfacts*"]
+
+[tool.setuptools.package-data]
+"pyfacts.cases" = ["data/*.m"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
