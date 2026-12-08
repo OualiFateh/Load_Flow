@@ -67,15 +67,15 @@ from pyfacts.facts import TCSC, TCSCParameters
 p = TCSCParameters(x_c=0.04, x_l=0.008)            # p.u.
 tcsc = TCSC(p, ppc=case, branch=1, mode="power_control",
             state="alpha", alpha=np.radians(160), p_spec=0.95)
-res = runpf(case, devices=[tcsc])                    # moteur NR
-tcsc.results(res["V"], res["xs"][0])                 # X, α, %compensation, Q_TCSC, pertes
+res = runpf(case, method="nr", devices=[tcsc])       # pyfacts.powerflow.runpf
+tcsc.results(res.V, res.device_states[0])            # X, α, %compensation, Q_TCSC, pertes
 ```
 
 ## 3. Validation (IEEE 14-bus, TCSC sur la ligne 1-5)
 
 | Test | Référence | Écart |
 |---|---|---|
-| Cas de base (stub NR) | pandapower `runpp` | < 1e-6 p.u. |
+| Cas de base (moteur `pyfacts.powerflow`) | pandapower `runpp` | < 1e-6 p.u. |
 | α fixe = 160°, modèle Ybus et PIM | pandapower avec x_ligne + X(α) | < 1e-6 p.u. |
 | Contrôle P (état X et état α, extrémité from/to) | P atteint à 1e-9 ; même point que pandapower à X trouvé | < 1e-6 p.u. |
 | État α, loi fc_tcr, TCSC seul entre nœud auxiliaire et nœud 5 | élément `tcsc` pandapower (α, X, tensions) | < 1e-6 p.u., α à 1e-5° |
@@ -101,7 +101,7 @@ tcsc.results(res["V"], res["xs"][0])                 # X, α, %compensation, Q_T
 
 ## 5. Suite
 
-* Brancher sur `pyfacts.powerflow.runpf` dès que la branche du moteur est fusionnée
-  (le stub `tests/_nr_stub.py` sera supprimé).
+* `PFResult.s_from/s_to` du moteur ne voient pas le TCSC (Yf/Yt d'origine) : utiliser
+  `TCSC.results()` pour le transit de la branche compensée.
 * Gestion des butées (bascule de contrôle), plusieurs TCSC, SSSC (source de tension série).
 * Courbes X(α) et zone de résonance pour le module 4.

@@ -48,6 +48,11 @@ from .tcsc import TCSCParameters
 F_BUS, T_BUS, BR_R, BR_X, BR_B, TAP, SHIFT, BR_STATUS = 0, 1, 2, 3, 4, 8, 9, 10
 
 
+def _table(case, name):
+    """``case.<name>`` for a :class:`pyfacts.cases.Case`, ``case[name]`` for a ppc dict."""
+    return np.asarray(case[name] if isinstance(case, dict) else getattr(case, name))
+
+
 class TCSC:
     """A TCSC device for the NR engine.
 
@@ -56,8 +61,9 @@ class TCSC:
     params : TCSCParameters or None
         Needed whenever the firing angle is used (``alpha=``, ``state="alpha"``)
         or to report α. May be ``None`` for a pure reactance study.
-    ppc : dict
-        MATPOWER-style case (``ppc["branch"]``, 0-based), needed with ``branch=``.
+    ppc : pyfacts.cases.Case or dict
+        Network case (``Case`` or MATPOWER-style ppc dict, 0-based internal
+        indices), needed with ``branch=``.
     branch : int, optional
         Index of the branch in series with which the TCSC is installed.
     from_bus, to_bus : int, optional
@@ -110,9 +116,9 @@ class TCSC:
         self.mode, self.state, self.pim = mode, state, pim
         self.p_spec, self.measure_end = p_spec, measure_end
 
-        self.nb = None if ppc is None else int(np.asarray(ppc["bus"]).shape[0])
+        self.nb = None if ppc is None else int(_table(ppc, "bus").shape[0])
         if branch is not None:
-            br = np.asarray(ppc["branch"])[branch]
+            br = _table(ppc, "branch")[branch]
             tap = br[TAP].real
             if (tap not in (0.0, 1.0)) or br[SHIFT].real != 0.0:
                 raise ValueError("TCSC on a transformer branch (tap/shift) is not supported")
@@ -219,10 +225,10 @@ class TCSC:
 
     def ybus_delta(self, xs, nb=None):
         """State-dependent Ybus contribution (variable-reactance model)."""
-        if self.mode != "power_control":
-            return None
-        dy = self.y_series(self.reactance_of(xs)) - self.y0
         nb = nb if nb is not None else self.nb
+        if self.mode != "power_control":
+            return sp.csr_matrix((nb, nb), dtype=complex)
+        dy = self.y_series(self.reactance_of(xs)) - self.y0
         return self._delta_y_matrix(dy, nb)
 
     def injections(self, V, xs):

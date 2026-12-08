@@ -4,8 +4,21 @@ import numpy as np
 import pytest
 import scipy.sparse as sp
 
-from _nr_stub import make_ybus, runpf
+from pyfacts.cases import from_ppc
 from pyfacts.facts import TCSC, TCSCParameters
+from pyfacts.powerflow import runpf as _runpf
+from pyfacts.powerflow.ybus import make_ybus as _make_ybus
+
+
+def runpf(ppc, devices=()):
+    """Engine run on a pandapower ppc; returns the fields the tests use."""
+    res = _runpf(from_ppc(copy.deepcopy(ppc)), method="nr", devices=list(devices), max_iter=30)
+    return {"V": res.V, "xs": res.device_states, "iterations": res.iterations,
+            "success": res.converged}
+
+
+def make_ybus(ppc):
+    return _make_ybus(from_ppc(copy.deepcopy(ppc)))[0]
 
 BR = 1                 # IEEE 14 line 1-5 (0-based buses 0 -> 4), x = 0.223 p.u.
 PARAMS = TCSCParameters(x_c=0.04, x_l=0.008)   # ϖ = 2.236, α_res ≈ 139.75°
@@ -27,7 +40,7 @@ def run_pp_with_line_x(net0, line, x_extra_pu):
 
 
 # ---------------------------------------------------------------- harness
-def test_stub_matches_pandapower_base(ppc14, pp_case14):
+def test_engine_matches_pandapower_base(ppc14, pp_case14):
     r = runpf(ppc14)
     assert r["success"]
     assert np.max(abs(r["V"] - pp_voltages(pp_case14))) < TOL
